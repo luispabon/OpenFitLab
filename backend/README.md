@@ -34,6 +34,20 @@ Generic `Error` with `statusCode` is also respected when set.
 
 Install deps, configure `.env` (see root `.env.example` and [AGENTS.md](../AGENTS.md)), then `npm run dev` in this directory. API: `http://localhost:3000`; health: `GET /health`.
 
+## Fitbeing TCX time correction
+
+Creek Wearable WB50 watches export TCX with synthetic 2 s timestamps, so dropped sample blocks drift the heart rate early and the tail is padded with repeated values. `scripts/fix-fitbeing-tcx.mjs` rewrites the trackpoint times and drops the padding:
+
+```bash
+node scripts/fix-fitbeing-tcx.mjs workout.tcx [--reference activity.fit] [-o workout.fixed.tcx]
+```
+
+- `--reference <file>` loads heart-rate samples from another recording of the same session (`.fit`, `.tcx` or `.gpx`) and aligns the corrected times against that timeline.
+- Without `--reference`, the tool falls back to uniform stretching of the kept samples, which needs no extra data but is less accurate when samples were dropped.
+- The result is a new file (`<name>.fixed.tcx` by default). The input is never modified, and an existing output is only overwritten with `--force`.
+- Re-upload that new file through the normal upload flow; event and activity stats are recomputed from its streams.
+- A diagnostic summary (method, gate result, correlations, lag, drop, jumps) is printed to stderr.
+
 ## Strava import (optional)
 
 When `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set in the environment (see root `.env.example`), Strava OAuth and import routes are enabled. In the [Strava API application settings](https://www.strava.com/settings/api), set the **Authorization Callback Domain** to your API host and add this **exact** redirect URI:
