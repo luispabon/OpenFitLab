@@ -12,6 +12,15 @@ db-reset:
 	docker-compose up -d
 	docker-compose restart api
 
+# Correct Fitbeing WB50 TCX timestamps. Usage: make fix-tcx TCX=export.tcx [REFERENCE=other.fit] [OUT=out.tcx] [FORCE=1]
+.PHONY: fix-tcx
+fix-tcx:
+	@test -n "$(TCX)" || { echo "Usage: make fix-tcx TCX=<file.tcx> [REFERENCE=<file.fit|.tcx|.gpx>] [OUT=<out.tcx>] [FORCE=1]"; exit 2; }
+	@cd backend && node scripts/fix-fitbeing-tcx.mjs "$(abspath $(TCX))" \
+	  $(if $(REFERENCE),--reference "$(abspath $(REFERENCE))") \
+	  $(if $(OUT),--output "$(abspath $(OUT))") \
+	  $(if $(FORCE),--force)
+
 # Print an ASCII summary of users, events, and activities (requires stack up).
 .PHONY: stats-summary
 stats-summary:

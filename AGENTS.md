@@ -30,6 +30,7 @@ This is the only tracked agent instruction file. Put agent conventions here, not
 ### DB / stats
 
 - Print summary table (users, events, activities, averages): `make stats-summary` (requires stack up)
+- Correct Fitbeing WB50 TCX timestamps: `make fix-tcx TCX=<file.tcx> [REFERENCE=<file.fit>]` (details in [backend/README.md](backend/README.md#fitbeing-tcx-time-correction))
 
 ### Frontend
 

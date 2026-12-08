@@ -40,6 +40,8 @@ Creek Wearable WB50 watches export TCX with synthetic 2 s timestamps, so dropped
 
 ```bash
 node scripts/fix-fitbeing-tcx.mjs workout.tcx [--reference activity.fit] [-o workout.fixed.tcx]
+# from the repo root:
+make fix-tcx TCX=workout.tcx REFERENCE=activity.fit
 ```
 
 - `--reference <file>` loads heart-rate samples from another recording of the same session (`.fit`, `.tcx` or `.gpx`) and aligns the corrected times against that timeline.
